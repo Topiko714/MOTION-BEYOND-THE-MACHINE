@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add('js');</script>
+  <title>Porsche 911 GT3 (992) — Type 992</title>
+  <meta name="description" content="Porsche 911 GT3 (992). 4.0-litre naturally aspirated flat-six, 510 PS, 9,000 rpm.">
+  <meta name="theme-color" content="#050506">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="poster.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="wordmark" href="#" aria-label="GT3 Type 992, back to top">GT3 <span>Type 992</span></a>
+    <span class="timecode" id="timecode" aria-hidden="true">00.00 / 30.04 s</span>
+  </header>
+
+  <div class="scrolly" id="scrolly">
+    <div class="stage">
+      <img class="poster" src="poster.jpg" alt="Silver Porsche 911 GT3 (992) in a dark studio" id="poster">
+      <canvas class="film" id="film" aria-hidden="true"></canvas>
+      <div class="shade" aria-hidden="true"></div>
+
+      <div class="loader" id="loader" role="status" aria-live="polite">
+        <span class="loader-label">Loading frames</span>
+        <span class="loader-track"><i id="loader-fill"></i></span>
+        <span class="loader-pct" id="loader-pct">0%</span>
+      </div>
+
+      <div class="chapters">
+        <article class="chapter" data-chapter="0">
+          <p class="eyebrow">01 / Studio</p>
+          <h1>Silver, before light.</h1>
+          <p class="body">A single overhead strip traces the bonnet and roofline. The headlamps come on a moment later.</p>
+        </article>
+
+        <article class="chapter" data-chapter="1">
+          <p class="eyebrow">02 / 911 GT3 (992)</p>
+          <h2>4.0-litre flat-six.</h2>
+          <div class="specs">
+            <div class="spec"><strong>510<small>PS</small></strong><span>at 8,400 rpm</span></div>
+            <div class="spec"><strong>9,000<small>rpm</small></strong><span>redline</span></div>
+            <div class="spec"><strong>3.4<small>s</small></strong><span>0–100 km/h · PDK</span></div>
+            <div class="spec"><strong>318<small>km/h</small></strong><span>top speed · PDK</span></div>
+          </div>
+        </article>
+
+        <article class="chapter" data-chapter="2">
+          <p class="eyebrow">03 / Rear deck</p>
+          <h2>Downforce without theatre.</h2>
+          <p class="body">The rear engine cover lifts above the full-width light bar. Swan-neck fixed wing, active aero flaps and a carbon-fibre diffuser.</p>
+        </article>
+
+        <article class="chapter" data-chapter="3">
+          <p class="eyebrow">04 / Driver's seat</p>
+          <h2>Type 992.</h2>
+          <p class="body">2021–2024 · naturally aspirated · rear-engine · six-speed manual or seven-speed PDK.</p>
+          <button class="replay" type="button" id="replay">Back to start <span aria-hidden="true">↑</span></button>
+        </article>
+      </div>
+
+      <nav class="rail" aria-label="Chapters">
+        <a href="#" data-jump="0"><span>01</span></a>
+        <a href="#" data-jump="1"><span>02</span></a>
+        <a href="#" data-jump="2"><span>03</span></a>
+        <a href="#" data-jump="3"><span>04</span></a>
+        <div class="rail-track"><i id="rail-fill"></i></div>
+      </nav>
+
+      <div class="hint" id="hint" aria-hidden="true">Scroll <span>↓</span></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
