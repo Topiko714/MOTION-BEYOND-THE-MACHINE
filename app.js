@@ -67,8 +67,10 @@
 
   let target = 0;
   let current = 0;
-  let drawnIndex = -1;
+  let drawnKey = '';
   let ready = false;
+
+  const isReady = (img) => !!(img && img.complete && img.naturalWidth);
 
   function readScroll() {
     target = clamp(window.scrollY / scrollSpan(), 0, 1);
@@ -81,36 +83,52 @@
       : Math.min(window.devicePixelRatio || 1, frameW / window.innerWidth, frameH / window.innerHeight);
     canvas.width = Math.max(1, Math.round(window.innerWidth * k));
     canvas.height = Math.max(1, Math.round(window.innerHeight * k));
-    drawnIndex = -1;
+    drawnKey = '';
   }
 
-  function draw(index) {
-    if (index === drawnIndex) return;
-    let img = frames[index];
-    if (!img.complete || !img.naturalWidth) {
-      for (let d = 1; d < N; d++) {
-        const a = frames[index - d];
-        if (a && a.complete && a.naturalWidth) { img = a; break; }
-        const b = frames[index + d];
-        if (b && b.complete && b.naturalWidth) { img = b; break; }
-      }
-    }
-    if (!img || !img.complete || !img.naturalWidth) return;
-
+  function paint(img, alpha) {
     const cw = canvas.width;
     const ch = canvas.height;
     const portrait = cw < ch;
-    ctx.fillStyle = '#050506';
-    ctx.fillRect(0, 0, cw, ch);
     const scale = portrait
       ? cw / img.naturalWidth
       : Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
     const dw = img.naturalWidth * scale;
     const dh = img.naturalHeight * scale;
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+    ctx.globalAlpha = 1;
+  }
+
+  function draw(t) {
+    const pos = clamp(t * FPS, 0, LAST);
+    const i0 = Math.floor(pos);
+    const i1 = Math.min(i0 + 1, LAST);
+    const mix = pos - i0;
+    const blend = mix > 0.001 && i1 !== i0;
+    const baseReady = isReady(frames[i0]);
+    const nextReady = blend && isReady(frames[i1]);
+    const key = `${i0}:${blend ? Math.round(mix * 1000) : 0}:${baseReady ? 1 : 0}:${nextReady ? 1 : 0}`;
+    if (key === drawnKey) return;
+
+    let base = baseReady ? frames[i0] : null;
+    if (!base) {
+      for (let d = 1; d < N; d++) {
+        const lo = i0 - d;
+        if (lo >= 0 && isReady(frames[lo])) { base = frames[lo]; break; }
+        const hi = i0 + d;
+        if (hi < N && isReady(frames[hi])) { base = frames[hi]; break; }
+      }
+    }
+    if (!base) return;
+
+    ctx.fillStyle = '#050506';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
-    drawnIndex = index;
+    paint(base, 1);
+    if (baseReady && nextReady) paint(frames[i1], mix);
+    drawnKey = key;
     if (!ready) root.classList.add('playing');
   }
 
@@ -143,12 +161,16 @@
     railLinks.forEach((a, i) => a.classList.toggle('active', i === active));
   }
 
-  function tick() {
+  let lastFrameTime = 0;
+
+  function tick(now) {
+    const dt = lastFrameTime ? Math.min((now - lastFrameTime) / 1000, 0.1) : 1 / 60;
+    lastFrameTime = now;
     if (!document.hidden) {
-      current += (target - current) * 0.16;
+      current += (target - current) * (1 - Math.pow(0.84, dt * 60));
       if (Math.abs(target - current) < 0.00005) current = target;
       const t = timeAt(current);
-      draw(clamp(Math.round(t * FPS), 0, LAST));
+      draw(t);
       updateOverlay(current, t);
     }
     requestAnimationFrame(tick);
@@ -227,7 +249,7 @@
   });
 
   const poster = document.getElementById('poster');
-  if (poster) poster.addEventListener('load', () => { drawnIndex = -1; });
+  if (poster) poster.addEventListener('load', () => { drawnKey = ''; });
 
   resize();
   readScroll();
